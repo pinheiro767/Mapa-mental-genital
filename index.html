@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="pt-br">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monte o Mapa Mental do Sistema Genital!</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        html {
+            height: 100%;
+            width: 100%;
+        }
+        
+        .app-wrapper {
+            width: 100%;
+            min-height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: float-up linear infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes float-up {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-100vh) scale(1);
+                opacity: 0;
+            }
+        }
+        
+        .bubble:nth-child(1) { left: 10%; width: 80px; height: 80px; background: rgba(255, 182, 193, 0.6); animation-duration: 15s; animation-delay: 0s; }
+        .bubble:nth-child(2) { left: 20%; width: 60px; height: 60px; background: rgba(173, 216, 230, 0.6); animation-duration: 12s; animation-delay: 2s; }
+        .bubble:nth-child(3) { left: 35%; width: 100px; height: 100px; background: rgba(255, 255, 153, 0.6); animation-duration: 18s; animation-delay: 4s; }
+        .bubble:nth-child(4) { left: 50%; width: 70px; height: 70px; background: rgba(152, 251, 152, 0.6); animation-duration: 14s; animation-delay: 1s; }
+        .bubble:nth-child(5) { left: 65%; width: 90px; height: 90px; background: rgba(221, 160, 221, 0.6); animation-duration: 16s; animation-delay: 3s; }
+        .bubble:nth-child(6) { left: 75%; width: 65px; height: 65px; background: rgba(255, 218, 185, 0.6); animation-duration: 13s; animation-delay: 5s; }
+        .bubble:nth-child(7) { left: 85%; width: 85px; height: 85px; background: rgba(176, 224, 230, 0.6); animation-duration: 17s; animation-delay: 2.5s; }
+        .bubble:nth-child(8) { left: 15%; width: 75px; height: 75px; background: rgba(255, 192, 203, 0.6); animation-duration: 15.5s; animation-delay: 4.5s; }
+        
+        h1 {
+            color: #ffffff;
+            text-align: center;
+            margin: 0 0 1rem 0;
+            font-size: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .instructions {
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+        
+        #game-container {
+            display: flex;
+            flex-direction: row;
+            width: 100%;
+            max-width: 1400px;
+            gap: 1.5rem;
+            background-color: #ffffff;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        
+        #draggable-words {
+            flex: 0 0 300px;
+            padding: 1.5rem;
+            border: 4px solid #ffd700;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #ffebcd 0%, #ffd700 100%);
+            max-height: 800px;
+            overflow-y: auto;
+            box-shadow: 0 8px 24px rgba(255, 215, 0, 0.4);
+        }
+        
+        #draggable-words h2 {
+            color: #8b4513;
+            font-size: 1.4rem;
+            margin: 0 0 1rem 0;
+            text-align: center;
+            border-bottom: 3px solid #ff6b6b;
+            padding-bottom: 0.5rem;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5);
+        }
+        
+        .draggable {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+            color: white;
+            padding: 0.7rem 1rem;
+            margin: 0.5rem 0;
+            border-radius: 12px;
+            cursor: grab;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 600;
+            box-shadow: 0 6px 12px rgba(255, 107, 107, 0.4);
+            transition: all 0.3s ease;
+            user-select: none;
+            border: 3px solid #ff8e53;
+        }
+        
+        .draggable:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.6);
+        }
+        
+        .draggable:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+        
+        .draggable.correct {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            cursor: default;
+            opacity: 0.7;
+            border-color: #44a08d;
+        }
+        
+        .draggable.correct:hover {
+            transform: none;
+        }
+        
+        #mind-map-targets {
+            flex: 1;
+            padding: 1.5rem;
+            border: 4px solid #ff6b6b;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            max-height: 800px;
+            overflow-y: auto;
+            box-shadow: 0 8px 24px rgba(255, 107, 107, 0.4);
+        }
+        
+        .target-group {
+            border: 4px solid #9c27b0;
+            padding: 1rem;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #fff9c4 0%, #fff59d 100%);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 6px 16px rgba(156, 39, 176, 0.3);
+            transition: transform 0.3s ease;
+        }
+        
+        .target-group:hover {
+            transform: scale(1.02);
+        }
+        
+        .target-group h3 {
+            text-align: center;
+            color: #ffffff;
+            background: linear-gradient(135deg, #9c27b0 0%, #e91e63 100%);
+            margin: -1rem -1rem 1rem -1rem;
+            padding: 1rem;
+            font-size: 1.2rem;
+            border-radius: 12px 12px 0 0;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .target {
+            width: 100%;
+            min-height: 50px;
+            border: 3px dashed #ff6b6b;
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            background: linear-gradient(135deg, #ffe0b2 0%, #ffcc80 100%);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: #d84315;
+            transition: all 0.3s ease;
+            padding: 0.6rem 1rem;
+            font-weight: 700;
+            box-shadow: 0 3px 8px rgba(255, 107, 107, 0.2);
+        }
+        
+        .sub-target {
+            margin-left: 1.5rem;
+            border-color: #9c27b0;
+            background: linear-gradient(135deg, #f8bbd0 0%, #f48fb1 100%);
+            font-weight: 600;
+        }
+        
+        .sub-sub-target {
+            margin-left: 3rem;
+            border-style: solid;
+            border-color: #4caf50;
+            border-width: 3px;
+            background: linear-gradient(135deg, #c8e6c9 0%, #a5d6a7 100%);
+            font-weight: 500;
+            font-size: 0.85rem;
+            min-height: 42px;
+            color: #1b5e20;
+        }
+        
+        .target.drag-over {
+            background: linear-gradient(135deg, #bbdefb 0%, #90caf9 100%);
+            border-color: #1976d2;
+            border-style: solid;
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(25, 118, 210, 0.4);
+        }
+        
+        .target.filled {
+            border-color: #4caf50;
+            border-style: solid;
+            background: linear-gradient(135deg, #c8e6c9 0%, #81c784 100%);
+            color: #1b5e20;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+        }
+        
+        .target .dropped-word {
+            background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(76, 175, 80, 0.4);
+            border: 2px solid #388e3c;
+        }
+        
+        #score-container {
+            margin-top: 1.5rem;
+            padding: 1.2rem 2.5rem;
+            background: linear-gradient(135deg, #ffeb3b 0%, #ffc107 100%);
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(255, 193, 7, 0.5);
+            text-align: center;
+            border: 4px solid #ff9800;
+        }
+        
+        #score-text {
+            font-size: 1.5rem;
+            color: #bf360c;
+            font-weight: 700;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5);
+        }
+        
+        #success-message {
+            display: none;
+            margin-top: 1rem;
+            padding: 1.5rem 2.5rem;
+            background: linear-gradient(135deg, #4caf50 0%, #8bc34a 100%);
+            color: white;
+            border-radius: 16px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            box-shadow: 0 6px 24px rgba(76, 175, 80, 0.6);
+            animation: slideIn 0.5s ease, pulse 2s infinite;
+            border: 4px solid #388e3c;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        
+        button {
+            padding: 1rem 2.5rem;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, #ff5722 0%, #f44336 100%);
+            color: white;
+            border: 4px solid #d32f2f;
+            border-radius: 16px;
+            cursor: pointer;
+            margin-top: 1rem;
+            font-weight: 700;
+            box-shadow: 0 6px 20px rgba(244, 67, 54, 0.5);
+            transition: all 0.3s ease;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 8px 28px rgba(244, 67, 54, 0.7);
+        }
+        
+        button:active {
+            transform: translateY(0) scale(0.95);
+        }
+        
+        @media (max-width: 768px) {
+            #game-container {
+                flex-direction: column;
+            }
+            
+            #draggable-words {
+                flex: 1;
+                max-height: none;
+                flex-basis: auto;
+            }
+            
+            #mind-map-targets {
+                grid-template-columns: 1fr;
+                max-height: none;
+            }
+            
+            h1 {
+                font-size: 1.6rem;
+            }
+            
+            .instructions {
+                font-size: 1rem;
+            }
+            
+            .target {
+                font-size: 0.9rem;
+                padding: 0.5rem 0.8rem;
+            }
+            
+            .sub-sub-target {
+                font-size: 0.8rem;
+            }
+            
+            .draggable {
+                font-size: 0.95rem;
+                padding: 0.6rem 0.9rem;
+            }
+            
+            button {
+                padding: 0.9rem 2rem;
+                font-size: 1.1rem;
+            }
+            
+            #score-text {
+                font-size: 1.3rem;
+            }
+            
+            .bubble {
+                display: none;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-wrapper">
+   <div class="bubble"></div>
+   <div class="bubble"></div>
+   <div class="bubble"></div>
+   <div class="bubble"></div>
+   <div class="bubble"></div>
+   <div class="bubble"></div>
+   <div class="bubble"></div>
+   <div class="bubble"></div>
+   <h1 id="game-title">Monte o Mapa Mental do Sistema Genital!</h1>
+   <p class="instructions" id="instructions">Arraste as palavras da esquerda para os lugares corretos no mapa mental hierárquico.</p>
+   <div id="game-container">
+    <div id="draggable-words">
+     <h2>Palavras</h2>
+     <div class="draggable" draggable="true" data-word="Função Principal">
+      Função Principal
+     </div>
+     <div class="draggable" draggable="true" data-word="Órgãos Principais">
+      Órgãos Principais
+     </div>
+     <div class="draggable" draggable="true" data-word="Hormônios">
+      Hormônios
+     </div>
+     <div class="draggable" draggable="true" data-word="Testículos">
+      Testículos
+     </div>
+     <div class="draggable" draggable="true" data-word="Espermatogênese">
+      Espermatogênese
+     </div>
+     <div class="draggable" draggable="true" data-word="Células de Leydig">
+      Células de Leydig
+     </div>
+     <div class="draggable" draggable="true" data-word="Epidídimo">
+      Epidídimo
+     </div>
+     <div class="draggable" draggable="true" data-word="Ducto Deferente">
+      Ducto Deferente
+     </div>
+     <div class="draggable" draggable="true" data-word="Vesículas Seminais">
+      Vesículas Seminais
+     </div>
+     <div class="draggable" draggable="true" data-word="Próstata">
+      Próstata
+     </div>
+     <div class="draggable" draggable="true" data-word="Glândulas Bulbouretrais">
+      Glândulas Bulbouretrais
+     </div>
+     <div class="draggable" draggable="true" data-word="Uretra">
+      Uretra
+     </div>
+     <div class="draggable" draggable="true" data-word="Pênis">
+      Pênis
+     </div>
+     <div class="draggable" draggable="true" data-word="Corpos Cavernosos">
+      Corpos Cavernosos
+     </div>
+     <div class="draggable" draggable="true" data-word="Testosterona">
+      Testosterona
+     </div>
+     <div class="draggable" draggable="true" data-word="Ovários">
+      Ovários
+     </div>
+     <div class="draggable" draggable="true" data-word="Oogênese">
+      Oogênese
+     </div>
+     <div class="draggable" draggable="true" data-word="Folículos Ovarianos">
+      Folículos Ovarianos
+     </div>
+     <div class="draggable" draggable="true" data-word="Tubas Uterinas">
+      Tubas Uterinas
+     </div>
+     <div class="draggable" draggable="true" data-word="Fertilização">
+      Fertilização
+     </div>
+     <div class="draggable" draggable="true" data-word="Útero">
+      Útero
+     </div>
+     <div class="draggable" draggable="true" data-word="Endométrio">
+      Endométrio
+     </div>
+     <div class="draggable" draggable="true" data-word="Miométrio">
+      Miométrio
+     </div>
+     <div class="draggable" draggable="true" data-word="Gestação">
+      Gestação
+     </div>
+     <div class="draggable" draggable="true" data-word="Vagina">
+      Vagina
+     </div>
+     <div class="draggable" draggable="true" data-word="Vulva">
+      Vulva
+     </div>
+     <div class="draggable" draggable="true" data-word="Clitóris">
+      Clitóris
+     </div>
+     <div class="draggable" draggable="true" data-word="Lábios">
+      Lábios
+     </div>
+     <div class="draggable" draggable="true" data-word="Estrogênio">
+      Estrogênio
+     </div>
+     <div class="draggable" draggable="true" data-word="Progesterona">
+      Progesterona
+     </div>
+     <div class="draggable" draggable="true" data-word="Ciclo Menstrual">
+      Ciclo Menstrual
+     </div>
+    </div>
+    <div id="mind-map-targets">
+     <div class="target-group">
+      <h3>SISTEMA GENITAL MASCULINO</h3>
+      <div class="target" data-accept="Função Principal">
+       (Arrastar aqui)
+      </div>
+      <div class="target sub-sub-target">
+       → → Produção de espermatozoides
+      </div>
+      <div class="target sub-sub-target">
+       → → Produção de hormônios
+      </div>
+      <div class="target" data-accept="Órgãos Principais">
+       (Arrastar aqui)
+      </div>
+      <div class="target sub-target" data-accept="Testículos">
+       → (Arrastar aqui)
+      </div>
+      <div class="target sub-sub-target">
+       → → Espermatogênese (produção esperm.)
+      </div>
+      <div class="target sub-sub-target">
+       → → Células de Leydig (prod. testosterona)
+      </div>
+      <div class="target sub-target" data-accept="Epidídimo">
+       → (Arrastar aqui)
+      </div>
+      <div class="target sub-sub-target">
+       → → Maturação de espermatozoides
+      </div>
+      <div class="target sub-sub-target">
+       → → Armazenamento
+      </div>
+      <div class="target sub-target" data-accept="Ducto Deferente">
+       → (Arrastar aqui)
+      </div>
+      <div class="target sub-sub-target">
+       → → Condução de espermatozoides
+      </div>
+      <div class="target sub-target" data-accept="Vesículas Seminais">
+       → (Arrastar aqui)
+      </div>
+      <div class="target sub-sub-target">
+       → → Líquido seminal (frutose)
+      </div>
+      <div class="target sub-sub-target">
+       → → Nutrição dos espermatozoides
+      </div>
+      <div class="target sub-target" data-accept="Próstata">
+       → (Arrastar aqui)
+      </div>
+      <div class="target sub-sub-target">
+       → → Líquido prostático (ativação)
+      </div>
+      <div class="target sub-sub-target">
+       → → Proteção do sêmen
+      </div>
+      <div class="target sub-target" data-accept="Glândulas Bulbouretrais">
+       → (Arrastar aqui)
+      </div>
+      <div class="target sub-sub-target">
+       → → Líquido pré-ejaculatório (lubrifica��ão)
+      </div>
+      <div class="target sub-target" data-accept="Uretra">
+       → (Arrastar aqui)
+      </div>
+      <div class="target sub-sub-target">
+       → → Passagem de urina e sêmen
+      </div>
+      <div class="target sub-target" data-accept="Pênis">
+       → (Arrastar aqui)
+      </div>
+      <div class="target sub-sub-target">
+       → → Corpos Cavernosos (ereção)
+      </div>
+      <div class="target sub-sub-target">
+       → → Órgão copulador
+      </div>
+      <div class="target" data-accept="Hormônios">
+       (Arrastar aqui)
+      </div>
+      <div class="target sub-target" data-accept="Testosterona">
+       → (Arrastar aqui)
+      </div>
+      <div class="target sub-sub-target">
+       → → Características sexuais secundárias
+      </div>
+      <div class="target sub-sub-target">
+       → → Desenvolvimento muscular
+      </div>
+      <div class="target sub-sub-target">
+       → → Espermatogênese
+      </div>
+     </div>
+     <div class="target-group">
+      <h3>SISTEMA GENITAL FEMININO</h3>
+      <div class="target" data-accept="Função Principal">
+       (Arrastar aqui)
+      </div>
+      <div class="target sub-sub-target">
+       → → Produção de óvulos
+      </div>
+      <div class="target sub-sub-target">
+       → → Produção de hormônios
+      </div>
+      <div class="target sub-sub-target">
+       → → Gestação
+      </div>
+      <div class="target" data-accept="Órgãos Principais">
+       (Arrastar aqui)
+      </div>
+      <div class="target sub-target" data-accept="Ovários">
+       → (Arrastar aqui)
+      </div>
+      <div class="target sub-sub-target">
+       → → Oogênese (produção óvulos)
+      </div>
+      <div class="target sub-sub-target">
+       → → Folículos Ovarianos (maturação)
+      </div>
+      <div class="target sub-target" data-accept="Tubas Uterinas">
+       → (Arrastar aqui)
+      </div>
+      <div class="target sub-sub-target">
+       → → Fertilização (local)
+      </div>
+      <div class="target sub-sub-target">
+       → → Transporte do óvulo
+      </div>
+      <div class="target sub-target" data-accept="Útero">
+       → (Arrastar aqui)
+      </div>
+      <div class="target sub-sub-target">
+       → → Endométrio (camada interna)
+      </div>
+      <div class="target sub-sub-target">
+       → → Miométrio (camada muscular)
+      </div>
+      <div class="target sub-sub-target">
+       → → Gestação (desenvolvimento fetal)
+      </div>
+      <div class="target sub-target" data-accept="Vagina">
+       → (Arrastar aqui)
+      </div>
+      <div class="target sub-sub-target">
+       → → Canal do parto
+      </div>
+      <div class="target sub-sub-target">
+       → → Órgão copulador
+      </div>
+      <div class="target sub-target" data-accept="Vulva">
+       → (Arrastar aqui)
+      </div>
+      <div class="target sub-sub-target">
+       → → Clitóris (sensorial)
+      </div>
+      <div class="target sub-sub-target">
+       → → Lábios (proteção)
+      </div>
+      <div class="target" data-accept="Hormônios">
+       (Arrastar aqui)
+      </div>
+      <div class="target sub-target" data-accept="Estrogênio">
+       → (Arrastar aqui)
+      </div>
+      <div class="target sub-sub-target">
+       → → Desenvolvimento sexual
+      </div>
+      <div class="target sub-sub-target">
+       → → Ciclo menstrual
+      </div>
+      <div class="target sub-target" data-accept="Progesterona">
+       → (Arrastar aqui)
+      </div>
+      <div class="target sub-sub-target">
+       → → Preparaç��o uterina
+      </div>
+      <div class="target sub-sub-target">
+       → → Manutenção gravidez
+      </div>
+      <div class="target" data-accept="Ciclo Menstrual">
+       (Arrastar aqui)
+      </div>
+      <div class="target sub-sub-target">
+       → → Fase folicular
+      </div>
+      <div class="target sub-sub-target">
+       → → Ovulação
+      </div>
+      <div class="target sub-sub-target">
+       → → Fase lútea
+      </div>
+      <div class="target sub-sub-target">
+       → → Menstruação
+      </div>
+     </div>
+    </div>
+   </div>
+   <div id="score-container">
+    <div id="score-text">
+     Acertos: <span id="score">0</span> / 31
+    </div>
+   </div>
+   <div id="success-message"></div><button onclick="resetGame()">Reiniciar Jogo</button>
+  </div>
+  <script>
+        const defaultConfig = {
+            game_title: "Monte o Mapa Mental do Sistema Genital!",
+            instructions: "Arraste as palavras da esquerda para os lugares corretos no mapa mental hierárquico.",
+            success_message: "🎉 Parabéns! Você completou o mapa mental hierárquico corretamente!",
+            primary_color: "#667eea",
+            secondary_color: "#764ba2",
+            success_color: "#28a745",
+            background_color: "#ffffff",
+            text_color: "#495057"
+        };
+
+        let config = { ...defaultConfig };
+        let score = 0;
+        let totalTargets = 31;
+
+        // Inicializar SDK
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig: defaultConfig,
+                onConfigChange: async (newConfig) => {
+                    config = { ...defaultConfig, ...newConfig };
+                    updateUIFromConfig();
+                },
+                mapToCapabilities: (cfg) => ({
+                    recolorables: [
+                        {
+                            get: () => cfg.primary_color || defaultConfig.primary_color,
+                            set: (value) => {
+                                cfg.primary_color = value;
+                                window.elementSdk.setConfig({ primary_color: value });
+                            }
+                        },
+                        {
+                            get: () => cfg.success_color || defaultConfig.success_color,
+                            set: (value) => {
+                                cfg.success_color = value;
+                                window.elementSdk.setConfig({ success_color: value });
+                            }
+                        },
+                        {
+                            get: () => cfg.background_color || defaultConfig.background_color,
+                            set: (value) => {
+                                cfg.background_color = value;
+                                window.elementSdk.setConfig({ background_color: value });
+                            }
+                        },
+                        {
+                            get: () => cfg.text_color || defaultConfig.text_color,
+                            set: (value) => {
+                                cfg.text_color = value;
+                                window.elementSdk.setConfig({ text_color: value });
+                            }
+                        }
+                    ],
+                    borderables: [],
+                    fontEditable: undefined,
+                    fontSizeable: undefined
+                }),
+                mapToEditPanelValues: (cfg) => new Map([
+                    ["game_title", cfg.game_title || defaultConfig.game_title],
+                    ["instructions", cfg.instructions || defaultConfig.instructions],
+                    ["success_message", cfg.success_message || defaultConfig.success_message]
+                ])
+            });
+        }
+
+        function updateUIFromConfig() {
+            document.getElementById('game-title').textContent = config.game_title || defaultConfig.game_title;
+            document.getElementById('instructions').textContent = config.instructions || defaultConfig.instructions;
+            
+            const appWrapper = document.querySelector('.app-wrapper');
+            appWrapper.style.background = `linear-gradient(135deg, ${config.primary_color || defaultConfig.primary_color} 0%, ${config.secondary_color || defaultConfig.secondary_color} 100%)`;
+            
+            document.querySelectorAll('.draggable:not(.correct)').forEach(el => {
+                el.style.background = `linear-gradient(135deg, ${config.primary_color || defaultConfig.primary_color} 0%, ${config.secondary_color || defaultConfig.secondary_color} 100%)`;
+            });
+            
+            document.querySelectorAll('.draggable.correct').forEach(el => {
+                el.style.background = `linear-gradient(135deg, ${config.success_color || defaultConfig.success_color} 0%, #20c997 100%)`;
+            });
+            
+            document.querySelectorAll('button').forEach(el => {
+                el.style.background = `linear-gradient(135deg, ${config.primary_color || defaultConfig.primary_color} 0%, ${config.secondary_color || defaultConfig.secondary_color} 100%)`;
+            });
+            
+            const gameContainer = document.getElementById('game-container');
+            gameContainer.style.backgroundColor = config.background_color || defaultConfig.background_color;
+            
+            document.querySelectorAll('h2, #score-text').forEach(el => {
+                el.style.color = config.text_color || defaultConfig.text_color;
+            });
+        }
+
+        // Drag and Drop functionality
+        const draggables = document.querySelectorAll('.draggable');
+        const targets = document.querySelectorAll('.target');
+
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', (e) => {
+                if (!draggable.classList.contains('correct')) {
+                    e.dataTransfer.setData('text/plain', draggable.dataset.word);
+                    e.dataTransfer.effectAllowed = 'move';
+                }
+            });
+        });
+
+        targets.forEach(target => {
+            target.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                if (!target.classList.contains('filled') && !target.classList.contains('sub-sub-target')) {
+                    target.classList.add('drag-over');
+                }
+            });
+
+            target.addEventListener('dragleave', () => {
+                target.classList.remove('drag-over');
+            });
+
+            target.addEventListener('drop', (e) => {
+                e.preventDefault();
+                target.classList.remove('drag-over');
+                
+                if (target.classList.contains('filled') || target.classList.contains('sub-sub-target')) {
+                    return;
+                }
+
+                const word = e.dataTransfer.getData('text/plain');
+                const acceptedWord = target.dataset.accept;
+
+                if (word === acceptedWord) {
+                    target.classList.add('filled');
+                    const arrow = target.classList.contains('sub-target') ? '→ ' : '';
+                    target.innerHTML = `${arrow}<div class="dropped-word">${word}</div>`;
+                    
+                    const draggableElement = Array.from(draggables).find(el => el.dataset.word === word);
+                    if (draggableElement) {
+                        draggableElement.classList.add('correct');
+                        draggableElement.draggable = false;
+                    }
+                    
+                    score++;
+                    updateScore();
+                }
+            });
+        });
+
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+            
+            if (score === totalTargets) {
+                const successMsg = document.getElementById('success-message');
+                successMsg.textContent = config.success_message || defaultConfig.success_message;
+                successMsg.style.display = 'block';
+                successMsg.style.background = `linear-gradient(135deg, ${config.success_color || defaultConfig.success_color} 0%, #20c997 100%)`;
+            }
+        }
+
+        function resetGame() {
+            score = 0;
+            updateScore();
+            
+            document.getElementById('success-message').style.display = 'none';
+            
+            const originalLabels = {
+                'Função Principal': '(Arrastar aqui)',
+                'Órgãos Principais': '(Arrastar aqui)',
+                'Testículos': '→ (Arrastar aqui)',
+                'Epidídimo': '→ (Arrastar aqui)',
+                'Ducto Deferente': '→ (Arrastar aqui)',
+                'Vesículas Seminais': '→ (Arrastar aqui)',
+                'Próstata': '→ (Arrastar aqui)',
+                'Glândulas Bulbouretrais': '→ (Arrastar aqui)',
+                'Uretra': '→ (Arrastar aqui)',
+                'Pênis': '→ (Arrastar aqui)',
+                'Hormônios': '(Arrastar aqui)',
+                'Testosterona': '→ (Arrastar aqui)',
+                'Ovários': '→ (Arrastar aqui)',
+                'Tubas Uterinas': '→ (Arrastar aqui)',
+                'Útero': '→ (Arrastar aqui)',
+                'Vagina': '→ (Arrastar aqui)',
+                'Vulva': '→ (Arrastar aqui)',
+                'Estrogênio': '→ (Arrastar aqui)',
+                'Progesterona': '→ (Arrastar aqui)',
+                'Ciclo Menstrual': '(Arrastar aqui)'
+            };
+            
+            targets.forEach(target => {
+                if (target.classList.contains('sub-sub-target')) {
+                    return;
+                }
+                
+                target.classList.remove('filled');
+                const acceptWord = target.dataset.accept;
+                if (acceptWord && originalLabels[acceptWord]) {
+                    target.textContent = originalLabels[acceptWord];
+                }
+            });
+            
+            draggables.forEach(draggable => {
+                draggable.classList.remove('correct');
+                draggable.draggable = true;
+                draggable.style.background = `linear-gradient(135deg, ${config.primary_color || defaultConfig.primary_color} 0%, ${config.secondary_color || defaultConfig.secondary_color} 100%)`;
+            });
+        }
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a392ceef5d202d8',t:'MTc2Mzk5MDEzMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
